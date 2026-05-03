@@ -7,6 +7,13 @@
   Moderne Projektmanagement-App mit PHP-Backend und JSON-Datenspeicherung.
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
+  <a href="version.json"><img src="https://img.shields.io/badge/version-1.72-blue.svg" alt="Version"></a>
+  <a href="https://github.com/floppy007/taskflow/actions/workflows/ci.yml"><img src="https://github.com/floppy007/taskflow/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://hub.docker.com/r/floppy001/taskflow"><img src="https://img.shields.io/docker/pulls/floppy001/taskflow.svg" alt="Docker Pulls"></a>
+</p>
+
 ---
 
 > **[Deutsch](#deutsch)** | **[English](#english)**
