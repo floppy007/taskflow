@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  php-lint:
+    name: PHP — Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+
+      - name: Check PHP syntax
+        run: find . -name "*.php" -not -path "./data/*" -exec php -l {} \; | grep -v "No syntax errors" || true
+
+      - name: Strict syntax check (fail on error)
+        run: |
+          errors=0
+          while IFS= read -r file; do
+            if ! php -l "$file" > /dev/null 2>&1; then
+              php -l "$file"
+              errors=$((errors + 1))
+            fi
+          done < <(find . -name "*.php" -not -path "./data/*")
+          if [ $errors -gt 0 ]; then
+            echo "Found $errors PHP syntax error(s)"
+            exit 1
+          fi
+          echo "All PHP files OK"
+
+  docker-build:
+    name: Docker — Build Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t taskflow:ci .
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name taskflow-ci \
+            -e TASKFLOW_ADMIN_USER=admin \
+            -e TASKFLOW_ADMIN_PASS=admin \
+            -e TASKFLOW_ADMIN_NAME=Administrator \
+            -p 8080:80 \
+            taskflow:ci
+          sleep 5
+          curl -sf http://localhost:8080/ | grep -q "TaskFlow" && echo "OK" || (docker logs taskflow-ci && exit 1)
+          docker stop taskflow-ci
