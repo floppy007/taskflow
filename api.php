@@ -83,6 +83,8 @@ $messages = [
         'update_check_failed' => 'Update-Prüfung fehlgeschlagen',
         'update_git_not_found' => 'Git ist nicht installiert',
         'update_no_git' => 'Kein Git-Repository vorhanden',
+        'update_no_git_install' => 'Diese Installation hat kein Git-Repository (z. B. per install.php eingerichtet). Das Update in der App funktioniert nur mit Git. Anleitung zum Umstieg: README, Abschnitt Updates.',
+        'update_docker' => 'TaskFlow läuft im Docker-Container. Update über ein neues Image: docker compose pull && docker compose up -d',
         'update_success' => 'Update erfolgreich installiert',
         'update_failed' => 'Update fehlgeschlagen',
         'member_added' => 'Mitglied hinzugefügt',
@@ -158,6 +160,8 @@ $messages = [
         'update_check_failed' => 'Update check failed',
         'update_git_not_found' => 'Git is not installed',
         'update_no_git' => 'No git repository found',
+        'update_no_git_install' => 'This installation has no git repository (e.g. set up via install.php). In-app updates require git. See README, section Updates, for how to switch.',
+        'update_docker' => 'TaskFlow runs in a Docker container. Update by pulling a new image: docker compose pull && docker compose up -d',
         'update_success' => 'Update installed successfully',
         'update_failed' => 'Update failed',
         'member_added' => 'Member added',
@@ -1274,18 +1278,24 @@ switch ($action) {
         $gitPath = 'git';
         $projectDir = __DIR__;
 
+        // Docker: Code liegt im Image, ein Update im Container ginge beim Neuerstellen verloren
+        if (file_exists('/.dockerenv') && !is_dir($projectDir . '/.git')) {
+            response(false, null, msg('update_docker'));
+            break;
+        }
+
+        // Ohne .git (z. B. Installer-Installation) ist kein In-App-Update möglich
+        if (!is_dir($projectDir . '/.git')) {
+            response(false, null, msg('update_no_git_install'));
+            break;
+        }
+
         // Prüfe ob git verfügbar ist
         $output = [];
         $returnCode = 0;
         exec("$gitPath --version 2>&1", $output, $returnCode);
         if ($returnCode !== 0) {
             response(false, null, msg('update_git_not_found'));
-            break;
-        }
-
-        // Prüfe ob es ein Git-Repo ist
-        if (!is_dir($projectDir . '/.git')) {
-            response(false, null, msg('update_no_git'));
             break;
         }
 

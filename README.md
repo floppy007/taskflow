@@ -31,7 +31,7 @@
 - Aktivitäts-Log im Dashboard
 - Archiv für erledigte Aufgaben
 - Export/Import als JSON
-- Update direkt aus der App (git pull)
+- Update direkt aus der App (git pull, nur bei Installation per Git)
 - Animationen und weiche Übergänge
 - Mehrsprachig (DE/EN)
 - Setup-Assistent für die Erstinstallation
@@ -90,6 +90,7 @@ In der `docker-compose.yml` das Admin-Passwort ändern:
 services:
   taskflow:
     image: floppy001/taskflow:latest
+    build: .
     container_name: taskflow
     ports:
       - "8080:80"
@@ -194,22 +195,41 @@ Für den Produktivbetrieb:
 
 ## Updates
 
-### Standard (Webserver)
+### Standard (Webserver mit Git, Option 3)
 
 Unter **Einstellungen > Updates** auf "Update prüfen" klicken. Gibt es eine neue Version, lädt "Update installieren" sie direkt von GitHub.
 
-Das Update läuft per `git pull`. Die Benutzerdaten (`data/users.json`, `data/projects.json`, `data/activity.json`) stehen in der `.gitignore` und werden deshalb nicht überschrieben.
+Das Update läuft per `git pull` und setzt voraus, dass TaskFlow per `git clone` installiert wurde und der Webserver-Benutzer `git` ausführen darf. Die Dateien, die TaskFlow zur Laufzeit in `data/` anlegt (Benutzer, Projekte, Aktivitäten, Benachrichtigungen, LDAP- und SMTP-Einstellungen, Passwort-Links, Anhänge), stehen in der `.gitignore` und werden deshalb nicht überschrieben. Bei lokalen Änderungen im Arbeitsverzeichnis bricht das Update ab.
+
+### Installer-Installation (Option 2)
+
+Der Installer lädt die Dateien ohne Git herunter. Das Update in der App meldet dann, dass kein Git-Repository vorhanden ist. Für den Umstieg auf Git (Shell-Zugang nötig, Pfad anpassen):
+
+```bash
+cd /var/www/html/taskflow
+cp -a data ../taskflow-data-sicherung
+git init
+git remote add origin https://github.com/floppy007/taskflow.git
+git fetch origin main
+git checkout -f -B main origin/main
+cp -a ../taskflow-data-sicherung/. data/
+git checkout -- data/migration_version.json
+chown -R www-data:www-data .
+```
+
+Danach funktioniert das Update in der App. `www-data` durch den Benutzer ersetzen, unter dem der Webserver läuft. `data/migration_version.json` ist Teil des Repositorys; die Zeile mit `git checkout` setzt sie auf den Stand von GitHub zurück, damit das Update nicht wegen lokaler Änderungen abbricht.
+
+Ohne Shell-Zugang: die neue Version als ZIP von GitHub laden und alle Dateien außer dem Ordner `data/` und `install.php` hochladen. Vorher `data/` sichern.
 
 ### Docker
 
 ```bash
 cd taskflow
-git pull
-docker compose build
+docker compose pull
 docker compose up -d
 ```
 
-Die Daten bleiben im Docker-Volume erhalten.
+So kommt das fertige Image von Docker Hub. Wer das Image selbst baut, nutzt stattdessen `git pull`, `docker compose build` und `docker compose up -d`. Das Update in der App ist im Container nicht möglich. Die Daten bleiben in beiden Fällen im Docker-Volume erhalten.
 
 ## Lizenz
 
@@ -234,7 +254,7 @@ Details in [LICENSE](LICENSE). TaskFlow darf frei genutzt, verändert und weiter
 - Activity log on the dashboard
 - Archive for completed tasks
 - Export/import as JSON
-- In-app updates (git pull)
+- In-app updates (git pull, git installations only)
 - Animations and smooth transitions
 - German and English interface
 - Setup wizard for the first installation
@@ -282,6 +302,7 @@ Change the admin password in `docker-compose.yml`:
 services:
   taskflow:
     image: floppy001/taskflow:latest
+    build: .
     container_name: taskflow
     ports:
       - "8080:80"
@@ -386,22 +407,41 @@ For production use:
 
 ### Updates
 
-#### Standard (web server)
+#### Standard (web server with git, option 3)
 
 Go to **Settings > Updates** and click "Check for update". If a new version is available, "Install update" pulls it from GitHub.
 
-The update runs `git pull`. User data (`data/users.json`, `data/projects.json`, `data/activity.json`) is listed in `.gitignore` and is therefore not overwritten.
+The update runs `git pull`. It requires that TaskFlow was installed with `git clone` and that the web server user can run `git`. All files TaskFlow creates in `data/` at runtime (users, projects, activity, notifications, LDAP and SMTP settings, password reset links, attachments) are listed in `.gitignore` and are therefore not overwritten. The update stops if the working directory has local changes.
+
+#### Installer installation (option 2)
+
+The installer downloads the files without git. The in-app update then reports that there is no git repository. To switch to git (shell access required, adjust the path):
+
+```bash
+cd /var/www/html/taskflow
+cp -a data ../taskflow-data-backup
+git init
+git remote add origin https://github.com/floppy007/taskflow.git
+git fetch origin main
+git checkout -f -B main origin/main
+cp -a ../taskflow-data-backup/. data/
+git checkout -- data/migration_version.json
+chown -R www-data:www-data .
+```
+
+After that the in-app update works. Replace `www-data` with the user your web server runs as. `data/migration_version.json` is part of the repository; the `git checkout` line resets it to the GitHub version so the update does not stop because of local changes.
+
+Without shell access: download the new version as a ZIP from GitHub and upload all files except the `data/` folder and `install.php`. Back up `data/` first.
 
 #### Docker
 
 ```bash
 cd taskflow
-git pull
-docker compose build
+docker compose pull
 docker compose up -d
 ```
 
-Your data stays in the Docker volume.
+This pulls the prebuilt image from Docker Hub. If you build the image yourself, run `git pull`, `docker compose build` and `docker compose up -d` instead. The in-app update does not work inside the container. In both cases your data stays in the Docker volume.
 
 ### License
 

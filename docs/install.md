@@ -65,9 +65,12 @@
 
 ### Update-Verhalten
 
+- In-App-Updates laufen per `git pull` und funktionieren nur bei einer Installation per `git clone`
 - In-App-Updates brechen ab, wenn lokale Änderungen im Git-Arbeitsbaum vorhanden sind
 - es werden keine lokalen Anpassungen mehr automatisch gestasht oder verworfen
-- für Docker bleibt der empfohlene Weg weiterhin: neues Image ziehen und Container neu starten
+- ohne `.git` (Installer-Installation) meldet das Update das und verweist auf die README (Abschnitt Updates, Umstieg auf Git)
+- im Docker-Container (erkannt an `/.dockerenv`) meldet das Update, dass ein neues Image nötig ist
+- Docker-Update: `docker compose pull` und danach `docker compose up -d`; bei selbst gebautem Image `git pull`, `docker compose build` und `docker compose up -d`
 
 ---
 

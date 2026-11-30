@@ -5,6 +5,10 @@ data/projects.json
 data/activity.json
 data/notifications.json
 data/migration_version.json
+data/ldap_config.json
+data/smtp_config.json
+data/password_resets.json
+data/attachments/
 Dockerfile
 docker-compose.yml
 .dockerignore
