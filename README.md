@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Projekt- & Aufgabenverwaltung</strong><br>
-  Moderne Projektmanagement-App mit PHP-Backend und JSON-Datenspeicherung.
+  Projektmanagement-App mit PHP-Backend und JSON-Datenspeicherung.
 </p>
 
 <p align="center">
@@ -14,40 +14,36 @@
   <a href="https://hub.docker.com/r/floppy001/taskflow"><img src="https://img.shields.io/docker/pulls/floppy001/taskflow.svg" alt="Docker Pulls"></a>
 </p>
 
----
-
-> **[Deutsch](#deutsch)** | **[English](#english)**
-
----
+> [Deutsch](#deutsch) | [English](#english)
 
 <a id="deutsch"></a>
 
 ## Funktionen
 
-- Benutzer-Login & Registrierung
-- Projekte erstellen und verwalten mit Farbmarkierung
-- To-Do-Listen mit Kategorien, Prioritäten und Fälligkeitsdaten
-- Kanban Board mit Drag & Drop (Standardansicht) — Karten anklicken zum Bearbeiten
-- Drag & Drop Sortierung in der Listenansicht
+- Benutzer-Login und Registrierung
+- Projekte mit Farbmarkierung anlegen und verwalten
+- To-do-Listen mit Kategorien, Prioritäten und Fälligkeitsdaten
+- Kanban-Board mit Drag & Drop als Standardansicht; Karten öffnen sich per Klick zum Bearbeiten
+- Sortierung per Drag & Drop in der Listenansicht
 - Globale Suche über Projekte und Aufgaben
-- Dunkelmodus (erkennt System-Einstellung automatisch)
-- 6 verschiedene Farbthemen mit benutzerspezifischen Einstellungen
+- Dunkelmodus, folgt automatisch der Systemeinstellung
+- 6 Farbthemen, pro Benutzer einstellbar
 - Aktivitäts-Log im Dashboard
-- Archiv-Funktion für erledigte Aufgaben
+- Archiv für erledigte Aufgaben
 - Export/Import als JSON
-- In-App Update-System (git pull)
-- Dynamische Animationen & sanfte Übergänge
+- Update direkt aus der App (git pull)
+- Animationen und weiche Übergänge
 - Mehrsprachig (DE/EN)
-- Setup-Assistent für einfache Erstinstallation
+- Setup-Assistent für die Erstinstallation
 - Benutzerrollen (Admin/User) und Projekt-Berechtigungen
-- Projekt-Mitgliederverwaltung (Eigentümer/Bearbeiter/Betrachter) mit Schnellzugriff auf Projektkacheln
-- Toast-Benachrichtigungen (ersetzt Browser-Dialoge)
-- Benachrichtigungssystem (z.B. bei Projektzuweisung)
-- Soft-Delete mit 30-Tage-Papierkorb & Wiederherstellung
-- Eigene Bestätigungsdialoge (keine Browser-Popups)
-- Automatisches Daten-Migrationssystem für nahtlose Updates
-- Docker-Unterstützung für einfaches Deployment
-- AD/LDAP-Integration (**Beta** — Anbindung an Active Directory / LDAP-Server)
+- Projektmitglieder (Eigentümer/Bearbeiter/Betrachter), direkt über die Projektkacheln erreichbar
+- Toast-Benachrichtigungen statt Browser-Dialogen
+- Benachrichtigungen, z. B. bei Projektzuweisung
+- Soft-Delete mit 30-Tage-Papierkorb und Wiederherstellung
+- Eigene Bestätigungsdialoge statt Browser-Popups
+- Automatische Datenmigration bei Updates
+- Docker-Unterstützung
+- AD/LDAP-Anbindung an Active Directory oder LDAP-Server (Beta)
 
 ## Screenshots
 
@@ -77,18 +73,18 @@
 
 - PHP 7.4 oder höher
 - Webserver (Apache, Nginx oder PHP Built-in Server)
-- Schreibrechte für das `/data` Verzeichnis
+- Schreibrechte für das Verzeichnis `/data`
 
 ## Installation
 
-### Option 1: Docker (Empfohlen)
+### Option 1: Docker (empfohlen)
 
 ```bash
 git clone https://github.com/floppy007/taskflow.git
 cd taskflow
 ```
 
-Die `docker-compose.yml` anpassen (Admin-Passwort ändern!):
+In der `docker-compose.yml` das Admin-Passwort ändern:
 
 ```yaml
 services:
@@ -115,27 +111,27 @@ volumes:
 docker compose up -d
 ```
 
-`http://localhost:8080` öffnen und einloggen. Der Admin-Account wird beim ersten Start automatisch erstellt.
+Danach `http://localhost:8080` öffnen und anmelden. Den Admin-Account legt der Container beim ersten Start an.
 
 ### Option 1b: Unraid
 
-1. In der Unraid-Oberfläche unter **Docker → Template Repositories** folgende URL hinzufügen:
+1. In der Unraid-Oberfläche unter **Docker → Template Repositories** diese URL hinzufügen:
    ```
    https://github.com/floppy007/taskflow
    ```
 2. Unter **Docker → Add Container** das Template **TaskFlow** auswählen.
-3. Admin-Zugangsdaten und Zeitzone anpassen, dann auf **Apply** klicken.
+3. Admin-Zugangsdaten und Zeitzone anpassen, dann **Apply** klicken.
 
-> Das Admin-Passwort wird nur beim ersten Start verwendet. Danach kann es in der App geändert werden.
+> Das Admin-Passwort gilt nur für den ersten Start. Danach lässt es sich in der App ändern.
 
 ### Option 2: Installer
 
-1. [`install.php`](https://raw.githubusercontent.com/floppy007/taskflow/main/install.php) herunterladen und auf den Webserver kopieren (z.B. `/var/www/html/taskflow/`).
+1. [`install.php`](https://raw.githubusercontent.com/floppy007/taskflow/main/install.php) herunterladen und auf den Webserver kopieren (z. B. nach `/var/www/html/taskflow/`).
 2. `http://localhost/taskflow/install.php` im Browser öffnen.
-3. Auf **"Download & Install TaskFlow"** klicken — der Installer lädt alle Dateien von GitHub herunter.
-4. Admin-Zugangsdaten eingeben und auf **"Create Account & Finish"** klicken.
+3. **"Download & Install TaskFlow"** klicken. Der Installer lädt alle Dateien von GitHub herunter.
+4. Admin-Zugangsdaten eingeben und **"Create Account & Finish"** klicken.
 
-> Der Installer **löscht sich automatisch** nach erfolgreicher Einrichtung.
+> Nach erfolgreicher Einrichtung löscht sich der Installer selbst.
 
 ### Option 3: Manuell
 
@@ -175,19 +171,19 @@ taskflow/
 
 ## Sicherheit
 
-**WICHTIG:** Für den Produktiv-Einsatz:
+Für den Produktivbetrieb:
 
-1. **HTTPS verwenden:** Niemals über HTTP in Produktion betreiben!
+1. Nur über HTTPS betreiben, nie über HTTP.
 
-2. **data-Ordner schützen:** Der Installer erstellt automatisch eine `.htaccess` im `/data`-Ordner. Prüfe, ob sie vorhanden ist:
+2. Den Ordner `data` schützen. Der Installer legt dort automatisch eine `.htaccess` an; prüfen, ob sie vorhanden ist:
    ```apache
    Order deny,allow
    Deny from all
    ```
 
-3. **Installer gelöscht?** Nach der Installation sicherstellen, dass `install.php` nicht mehr existiert. Falls doch, manuell löschen.
+3. Nach der Installation prüfen, ob `install.php` gelöscht ist, und die Datei sonst von Hand löschen.
 
-4. **Session-Sicherheit:** In `api.php` die Session-Einstellungen anpassen:
+4. Die Session-Einstellungen in `api.php` anpassen:
    ```php
    session_set_cookie_params([
        'secure' => true,
@@ -200,7 +196,7 @@ taskflow/
 
 ### Standard (Webserver)
 
-Unter **Einstellungen > Updates** auf "Update prüfen" klicken. Falls eine neue Version verfügbar ist, kann sie direkt per "Update installieren" von GitHub geladen werden.
+Unter **Einstellungen > Updates** auf "Update prüfen" klicken. Gibt es eine neue Version, lädt "Update installieren" sie direkt von GitHub.
 
 Benutzerdaten (`data/users.json`, `data/projects.json`) werden bei Updates nicht überschrieben.
 
@@ -213,11 +209,11 @@ docker compose build
 docker compose up -d
 ```
 
-Daten bleiben im Docker Volume erhalten.
+Die Daten bleiben im Docker-Volume erhalten.
 
 ## Lizenz
 
-Siehe [LICENSE](LICENSE) für Details. Frei nutzbar, veränderbar und verteilbar — der Copyright-Footer in der App muss erhalten bleiben.
+Details in [LICENSE](LICENSE). TaskFlow darf frei genutzt, verändert und weitergegeben werden. Der Copyright-Footer in der App muss erhalten bleiben.
 
 ---
 
@@ -227,30 +223,30 @@ Siehe [LICENSE](LICENSE) für Details. Frei nutzbar, veränderbar und verteilbar
 
 ### Features
 
-- User login & registration
+- User login and registration
 - Create and manage projects with color coding
-- To-do lists with categories, priorities, and due dates
-- Kanban board with drag & drop (default view) — click cards to edit
-- Drag & drop task reordering in list view
+- To-do lists with categories, priorities and due dates
+- Kanban board with drag & drop as the default view; click a card to edit it
+- Drag & drop reordering in list view
 - Global search across projects and tasks
-- Dark mode (auto-detects system preference)
-- 6 color themes with per-user preferences
-- Activity log on dashboard
-- Archive function for completed tasks
-- Export/Import as JSON
-- In-app update system (git pull)
-- Dynamic animations & smooth transitions
-- Multi-language support (DE/EN)
-- Setup wizard for easy first-time installation
+- Dark mode that follows the system setting
+- 6 color themes, set per user
+- Activity log on the dashboard
+- Archive for completed tasks
+- Export/import as JSON
+- In-app updates (git pull)
+- Animations and smooth transitions
+- German and English interface
+- Setup wizard for the first installation
 - User roles (Admin/User) and project permissions
-- Project member management (Owner/Editor/Viewer) with quick access from project cards
-- Toast notifications (replaces browser dialogs)
-- Notification system (e.g. when added to a project)
-- Soft-delete with 30-day trash & restore
-- Custom confirm dialogs (no browser popups)
-- Automatic data migration system for seamless updates
-- Docker support for easy deployment
-- AD/LDAP integration (**Beta** — connect to Active Directory / LDAP servers)
+- Project members (Owner/Editor/Viewer), managed from the project cards
+- Toast notifications instead of browser dialogs
+- Notifications, e.g. when you are added to a project
+- Soft delete with a 30-day trash and restore
+- Custom confirm dialogs instead of browser popups
+- Automatic data migration on updates
+- Docker support
+- AD/LDAP connection to Active Directory or LDAP servers (beta)
 
 ### Screenshots
 
@@ -273,14 +269,14 @@ Siehe [LICENSE](LICENSE) für Details. Frei nutzbar, veränderbar und verteilbar
 
 ### Installation
 
-#### Option 1: Docker (Recommended)
+#### Option 1: Docker (recommended)
 
 ```bash
 git clone https://github.com/floppy007/taskflow.git
 cd taskflow
 ```
 
-Edit `docker-compose.yml` (change the admin password!):
+Change the admin password in `docker-compose.yml`:
 
 ```yaml
 services:
@@ -307,7 +303,7 @@ volumes:
 docker compose up -d
 ```
 
-Open `http://localhost:8080` and log in. The admin account is created automatically on first start.
+Open `http://localhost:8080` and log in. The container creates the admin account on first start.
 
 #### Option 1b: Unraid
 
@@ -316,7 +312,7 @@ Open `http://localhost:8080` and log in. The admin account is created automatica
    https://github.com/floppy007/taskflow
    ```
 2. Go to **Docker → Add Container** and select the **TaskFlow** template.
-3. Adjust admin credentials and timezone, then click **Apply**.
+3. Adjust the admin credentials and timezone, then click **Apply**.
 
 > The admin password is only used on first start. You can change it in the app afterwards.
 
@@ -324,10 +320,10 @@ Open `http://localhost:8080` and log in. The admin account is created automatica
 
 1. Download [`install.php`](https://raw.githubusercontent.com/floppy007/taskflow/main/install.php) and copy it to your web server directory (e.g. `/var/www/html/taskflow/`).
 2. Open `http://localhost/taskflow/install.php` in your browser.
-3. Click **"Download & Install TaskFlow"** — the installer downloads all files from GitHub.
+3. Click **"Download & Install TaskFlow"**. The installer downloads all files from GitHub.
 4. Enter your admin credentials and click **"Create Account & Finish"**.
 
-> The installer **deletes itself automatically** after successful setup.
+> The installer deletes itself after a successful setup.
 
 #### Option 3: Manual
 
@@ -338,7 +334,7 @@ chmod 755 /var/www/html/taskflow/data
 
 Then open `http://localhost/taskflow` and complete the setup wizard.
 
-### File Structure
+### File structure
 
 ```
 taskflow/
@@ -367,19 +363,19 @@ taskflow/
 
 ### Security
 
-**IMPORTANT:** For production use:
+For production use:
 
-1. **Use HTTPS:** Never run over HTTP in production!
+1. Run it over HTTPS only, never plain HTTP.
 
-2. **Protect the data folder:** The installer creates a `.htaccess` in `/data` automatically. Verify it exists:
+2. Protect the `data` folder. The installer creates a `.htaccess` in `/data`; check that it exists:
    ```apache
    Order deny,allow
    Deny from all
    ```
 
-3. **Verify installer is removed:** After installation, make sure `install.php` no longer exists. If it does, delete it manually.
+3. After installation, check that `install.php` is gone. If it is still there, delete it manually.
 
-4. **Session security:** Adjust session settings in `api.php`:
+4. Adjust the session settings in `api.php`:
    ```php
    session_set_cookie_params([
        'secure' => true,
@@ -390,9 +386,9 @@ taskflow/
 
 ### Updates
 
-#### Standard (Web Server)
+#### Standard (web server)
 
-Go to **Settings > Updates** and click "Check for update". If a new version is available, click "Install update" to pull the latest changes from GitHub.
+Go to **Settings > Updates** and click "Check for update". If a new version is available, "Install update" pulls it from GitHub.
 
 User data (`data/users.json`, `data/projects.json`) is excluded from updates via `.gitignore`.
 
@@ -405,12 +401,8 @@ docker compose build
 docker compose up -d
 ```
 
-Your data is preserved in the Docker volume.
+Your data stays in the Docker volume.
 
 ### License
 
-See [LICENSE](LICENSE) for full details. Free to use, modify, and distribute — the copyright footer in the app must remain intact.
-
----
-
-**Made with TaskFlow**
+See [LICENSE](LICENSE) for details. You may use, modify and distribute TaskFlow freely, as long as the copyright footer in the app stays intact.
