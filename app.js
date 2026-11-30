@@ -147,7 +147,8 @@ async function checkForUpdate() {
       status.innerHTML = '<div style="padding:12px;background:var(--primary);color:#fff;border-radius:8px">' +
         t('settings.update_available') + ': <strong>v' + result.data.remote + '</strong>' +
         '</div>';
-      installBtn.style.display = 'inline-flex';
+      // Installieren darf nur ein Admin (doUpdate prüft das serverseitig)
+      if (currentUser && currentUser.role === 'admin') installBtn.style.display = 'inline-flex';
     } else {
       status.innerHTML = '<div style="padding:12px;background:var(--bg-secondary);border-radius:8px;color:var(--text)">' +
         t('settings.update_up_to_date') +

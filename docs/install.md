@@ -31,11 +31,11 @@
 | `mkdir -p "$DATA_DIR"` | Stellt sicher, dass `/var/www/html/data` existiert |
 | `chown www-data:www-data "$DATA_DIR"` | Setzt korrekte Berechtigungen für Webserver |
 | `.htaccess`-Erstellung | Schützt Data-Verzeichnis vor direktem Web-Zugriff |
-| PHP User-Setup | Erstellt oder aktualisiert Admin-User komplett via PHP (sicheres Escaping, keine Shell-Expansion) |
+| PHP User-Setup | Legt den Admin-User komplett via PHP an (sicheres Escaping, keine Shell-Expansion) |
 | Erster Start | Erstellt `users.json`, `projects.json`, `activity.json` mit Admin aus Umgebungsvariablen |
-| Folgestarts | Erzwingt Admin-Passwort/Name aus Umgebungsvariablen bei jedem Container-Start |
-| Korrupte Daten | Erkennt ungültige `users.json` und erstellt sie automatisch neu |
-| Fehlender Admin | Legt Admin-User an, falls er in bestehender `users.json` fehlt |
+| Folgestarts | Ändert einen vorhandenen Admin nicht. Passwort und Name aus den Umgebungsvariablen gelten nur beim ersten Start; ein in der App geändertes Passwort bleibt erhalten |
+| Korrupte Daten | Erkennt ungültige `users.json`, sichert sie als `users.json.defekt-<Zeitstempel>` und erstellt sie neu |
+| Fehlender Admin | Legt Admin-User an, falls `TASKFLOW_ADMIN_USER` in bestehender `users.json` fehlt (z. B. nach Änderung des Namens) |
 | Verifikation | Liest geschriebene Datei zurück und prüft Passwort-Hash; bricht bei Fehler ab |
 | `exec apache2-foreground` | Startet Apache im Vordergrund |
 
@@ -44,8 +44,8 @@
 | Variable | Standard | Beschreibung |
 |----------|----------|-------------|
 | `TASKFLOW_ADMIN_USER` | `admin` | Admin-Benutzername |
-| `TASKFLOW_ADMIN_PASS` | `admin` | Admin-Passwort |
-| `TASKFLOW_ADMIN_NAME` | `Administrator` | Admin-Anzeigename |
+| `TASKFLOW_ADMIN_PASS` | `admin` | Admin-Passwort, nur beim ersten Start (bzw. beim Anlegen eines fehlenden Admins) |
+| `TASKFLOW_ADMIN_NAME` | `Administrator` | Admin-Anzeigename, nur beim ersten Start |
 
 ---
 

@@ -123,7 +123,7 @@ Danach `http://localhost:8080` öffnen und anmelden. Den Admin-Account legt der 
 2. Unter **Docker → Add Container** das Template **TaskFlow** auswählen.
 3. Admin-Zugangsdaten und Zeitzone anpassen, dann **Apply** klicken.
 
-> Das Admin-Passwort gilt nur für den ersten Start. Danach lässt es sich in der App ändern.
+> Das Admin-Passwort gilt nur für den ersten Start. Danach lässt es sich in der App ändern; ein späterer Neustart setzt es nicht zurück.
 
 ### Option 2: Installer
 
@@ -197,9 +197,9 @@ Für den Produktivbetrieb:
 
 ### Standard (Webserver mit Git, Option 3)
 
-Unter **Einstellungen > Updates** auf "Update prüfen" klicken. Gibt es eine neue Version, lädt "Update installieren" sie direkt von GitHub.
+Unter **Einstellungen > Updates** auf "Update prüfen" klicken. Gibt es eine neue Version, lädt "Update installieren" sie direkt von GitHub. Installieren dürfen nur Admins.
 
-Das Update läuft per `git pull` und setzt voraus, dass TaskFlow per `git clone` installiert wurde und der Webserver-Benutzer `git` ausführen darf. Die Dateien, die TaskFlow zur Laufzeit in `data/` anlegt (Benutzer, Projekte, Aktivitäten, Benachrichtigungen, LDAP- und SMTP-Einstellungen, Passwort-Links, Anhänge), stehen in der `.gitignore` und werden deshalb nicht überschrieben. Bei lokalen Änderungen im Arbeitsverzeichnis bricht das Update ab.
+Das Update läuft per `git pull` und setzt voraus, dass TaskFlow per `git clone` installiert wurde und der Webserver-Benutzer `git` ausführen darf. Die Dateien, die TaskFlow zur Laufzeit in `data/` anlegt (Benutzer, Projekte, Aktivitäten, Benachrichtigungen, LDAP- und SMTP-Einstellungen, Passwort-Links, Anhänge), stehen in der `.gitignore` und werden deshalb nicht überschrieben. Bei lokalen Änderungen im Arbeitsverzeichnis bricht das Update ab. Eine gelöschte `install.php` zählt nicht als lokale Änderung und bleibt nach dem Update gelöscht.
 
 ### Installer-Installation (Option 2)
 
@@ -213,11 +213,10 @@ git remote add origin https://github.com/floppy007/taskflow.git
 git fetch origin main
 git checkout -f -B main origin/main
 cp -a ../taskflow-data-sicherung/. data/
-git checkout -- data/migration_version.json
 chown -R www-data:www-data .
 ```
 
-Danach funktioniert das Update in der App. `www-data` durch den Benutzer ersetzen, unter dem der Webserver läuft. `data/migration_version.json` ist Teil des Repositorys; die Zeile mit `git checkout` setzt sie auf den Stand von GitHub zurück, damit das Update nicht wegen lokaler Änderungen abbricht.
+Danach funktioniert das Update in der App. `www-data` durch den Benutzer ersetzen, unter dem der Webserver läuft.
 
 Ohne Shell-Zugang: die neue Version als ZIP von GitHub laden und alle Dateien außer dem Ordner `data/` und `install.php` hochladen. Vorher `data/` sichern.
 
@@ -335,7 +334,7 @@ Open `http://localhost:8080` and log in. The container creates the admin account
 2. Go to **Docker → Add Container** and select the **TaskFlow** template.
 3. Adjust the admin credentials and timezone, then click **Apply**.
 
-> The admin password is only used on first start. You can change it in the app afterwards.
+> The admin password is only used on first start. You can change it in the app afterwards; a later restart does not reset it.
 
 #### Option 2: Installer
 
@@ -409,9 +408,9 @@ For production use:
 
 #### Standard (web server with git, option 3)
 
-Go to **Settings > Updates** and click "Check for update". If a new version is available, "Install update" pulls it from GitHub.
+Go to **Settings > Updates** and click "Check for update". If a new version is available, "Install update" pulls it from GitHub. Only admins can install updates.
 
-The update runs `git pull`. It requires that TaskFlow was installed with `git clone` and that the web server user can run `git`. All files TaskFlow creates in `data/` at runtime (users, projects, activity, notifications, LDAP and SMTP settings, password reset links, attachments) are listed in `.gitignore` and are therefore not overwritten. The update stops if the working directory has local changes.
+The update runs `git pull`. It requires that TaskFlow was installed with `git clone` and that the web server user can run `git`. All files TaskFlow creates in `data/` at runtime (users, projects, activity, notifications, LDAP and SMTP settings, password reset links, attachments) are listed in `.gitignore` and are therefore not overwritten. The update stops if the working directory has local changes. A deleted `install.php` does not count as a local change and stays deleted after the update.
 
 #### Installer installation (option 2)
 
@@ -425,11 +424,10 @@ git remote add origin https://github.com/floppy007/taskflow.git
 git fetch origin main
 git checkout -f -B main origin/main
 cp -a ../taskflow-data-backup/. data/
-git checkout -- data/migration_version.json
 chown -R www-data:www-data .
 ```
 
-After that the in-app update works. Replace `www-data` with the user your web server runs as. `data/migration_version.json` is part of the repository; the `git checkout` line resets it to the GitHub version so the update does not stop because of local changes.
+After that the in-app update works. Replace `www-data` with the user your web server runs as.
 
 Without shell access: download the new version as a ZIP from GitHub and upload all files except the `data/` folder and `install.php`. Back up `data/` first.
 

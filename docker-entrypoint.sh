@@ -12,7 +12,9 @@ if [ ! -f "$DATA_DIR/.htaccess" ]; then
     echo -e "Order Deny,Allow\nDeny from all" > "$DATA_DIR/.htaccess"
 fi
 
-# Admin-User anlegen oder aktualisieren (komplett via PHP für sicheres Escaping)
+# Admin-User nur beim ersten Start anlegen (komplett via PHP für sicheres Escaping).
+# Ein bestehender Admin wird nicht verändert: ein in der App geändertes Passwort
+# bleibt auch nach einem Neustart oder Image-Update erhalten.
 php -r '
     $dataDir = getenv("DATA_DIR") ?: "/var/www/html/data";
     $usersFile = "$dataDir/users.json";
@@ -23,107 +25,77 @@ php -r '
     $adminPass = getenv("TASKFLOW_ADMIN_PASS") ?: "admin";
     $adminName = getenv("TASKFLOW_ADMIN_NAME") ?: "Administrator";
 
-    echo ">>> TaskFlow: Admin-User=\"$adminUser\", Pass-Laenge=" . strlen($adminPass) . "\n";
-
-    if (!file_exists($usersFile)) {
-        // Erster Start: Admin-User erstellen
-        $hash = password_hash($adminPass, PASSWORD_DEFAULT);
-        $user = [
-            "id" => 1,
-            "username" => $adminUser,
-            "password" => $hash,
-            "name" => $adminName,
+    function newAdmin($id, $user, $pass, $name) {
+        return [
+            "id" => $id,
+            "username" => $user,
+            "password" => password_hash($pass, PASSWORD_DEFAULT),
+            "name" => $name,
             "role" => "admin",
             "source" => "local",
             "createdAt" => date("c")
         ];
-        $written = file_put_contents($usersFile, json_encode([$user], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    }
+
+    function writeUsers($file, $users) {
+        $written = file_put_contents($file, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
         if ($written === false) {
-            echo ">>> FEHLER: Konnte $usersFile nicht schreiben!\n";
+            echo ">>> FEHLER: Konnte $file nicht schreiben!\n";
             exit(1);
-        }
-        file_put_contents($projectsFile, "[]");
-        file_put_contents($activityFile, "[]");
-
-        // Verify
-        if (password_verify($adminPass, $hash)) {
-            echo ">>> TaskFlow: Admin-User \"$adminUser\" erstellt und verifiziert.\n";
-        } else {
-            echo ">>> FEHLER: Passwort-Verify nach Hash fehlgeschlagen!\n";
-            exit(1);
-        }
-    } else {
-        // Bestehende Daten: Admin-Passwort aus ENV IMMER erzwingen
-        $raw = file_get_contents($usersFile);
-        $users = json_decode($raw, true);
-        if (!is_array($users)) {
-            echo ">>> FEHLER: users.json ist ungueltig/korrupt! Erstelle neu.\n";
-            $hash = password_hash($adminPass, PASSWORD_DEFAULT);
-            $user = [
-                "id" => 1,
-                "username" => $adminUser,
-                "password" => $hash,
-                "name" => $adminName,
-                "role" => "admin",
-                "source" => "local",
-                "createdAt" => date("c")
-            ];
-            file_put_contents($usersFile, json_encode([$user], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            echo ">>> TaskFlow: users.json neu erstellt.\n";
-        } else {
-            $found = false;
-            foreach ($users as &$u) {
-                if ($u["username"] === $adminUser && ($u["source"] ?? "local") === "local") {
-                    $found = true;
-                    // Passwort IMMER aus ENV setzen (bei jedem Container-Start)
-                    $u["password"] = password_hash($adminPass, PASSWORD_DEFAULT);
-                    $u["name"] = $adminName;
-                    break;
-                }
-            }
-            unset($u);
-
-            if (!$found) {
-                // Admin-User existiert nicht in users.json - anlegen
-                $maxId = 0;
-                foreach ($users as $u) {
-                    if (($u["id"] ?? 0) > $maxId) $maxId = $u["id"];
-                }
-                $users[] = [
-                    "id" => $maxId + 1,
-                    "username" => $adminUser,
-                    "password" => password_hash($adminPass, PASSWORD_DEFAULT),
-                    "name" => $adminName,
-                    "role" => "admin",
-                    "source" => "local",
-                    "createdAt" => date("c")
-                ];
-                echo ">>> TaskFlow: Admin-User \"$adminUser\" war nicht vorhanden, wurde angelegt.\n";
-            }
-
-            $written = file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-            if ($written === false) {
-                echo ">>> FEHLER: Konnte $usersFile nicht schreiben!\n";
-                exit(1);
-            }
-
-            // Verify: Datei neu lesen und Passwort pruefen
-            $check = json_decode(file_get_contents($usersFile), true);
-            $verified = false;
-            foreach ($check as $u) {
-                if ($u["username"] === $adminUser) {
-                    $verified = password_verify($adminPass, $u["password"]);
-                    break;
-                }
-            }
-            if ($verified) {
-                echo ">>> TaskFlow: Admin-Passwort fuer \"$adminUser\" gesetzt und verifiziert.\n";
-            } else {
-                echo ">>> FEHLER: Passwort-Verify nach Schreiben fehlgeschlagen!\n";
-                exit(1);
-            }
         }
     }
+
+    function verifyAdmin($file, $user, $pass) {
+        $check = json_decode(file_get_contents($file), true);
+        foreach ((array)$check as $u) {
+            if (($u["username"] ?? "") === $user) {
+                if (password_verify($pass, $u["password"] ?? "")) return;
+                break;
+            }
+        }
+        echo ">>> FEHLER: Passwort-Verify nach Schreiben fehlgeschlagen!\n";
+        exit(1);
+    }
+
+    if (!file_exists($usersFile)) {
+        // Erster Start: Admin-User aus ENV erstellen
+        writeUsers($usersFile, [newAdmin(1, $adminUser, $adminPass, $adminName)]);
+        if (!file_exists($projectsFile)) file_put_contents($projectsFile, "[]");
+        if (!file_exists($activityFile)) file_put_contents($activityFile, "[]");
+        verifyAdmin($usersFile, $adminUser, $adminPass);
+        echo ">>> TaskFlow: Erster Start, Admin-User \"$adminUser\" erstellt.\n";
+        exit(0);
+    }
+
+    $users = json_decode(file_get_contents($usersFile), true);
+    if (!is_array($users)) {
+        // Defekte Datei sichern und neu anlegen
+        $backup = $usersFile . ".defekt-" . date("Ymd-His");
+        copy($usersFile, $backup);
+        echo ">>> FEHLER: users.json ist ungueltig, gesichert als " . basename($backup) . ". Erstelle neu.\n";
+        writeUsers($usersFile, [newAdmin(1, $adminUser, $adminPass, $adminName)]);
+        verifyAdmin($usersFile, $adminUser, $adminPass);
+        echo ">>> TaskFlow: users.json neu erstellt.\n";
+        exit(0);
+    }
+
+    foreach ($users as $u) {
+        if (($u["username"] ?? "") === $adminUser && ($u["source"] ?? "local") === "local") {
+            // Admin existiert: Passwort und Name bleiben unverändert
+            echo ">>> TaskFlow: Admin-User \"$adminUser\" vorhanden, Passwort aus ENV wird nicht angewendet.\n";
+            exit(0);
+        }
+    }
+
+    // Admin-User existiert noch nicht (z. B. TASKFLOW_ADMIN_USER geändert): anlegen
+    $maxId = 0;
+    foreach ($users as $u) {
+        if (($u["id"] ?? 0) > $maxId) $maxId = $u["id"];
+    }
+    $users[] = newAdmin($maxId + 1, $adminUser, $adminPass, $adminName);
+    writeUsers($usersFile, $users);
+    verifyAdmin($usersFile, $adminUser, $adminPass);
+    echo ">>> TaskFlow: Admin-User \"$adminUser\" war nicht vorhanden, wurde angelegt.\n";
 '
 
 chown -R www-data:www-data "$DATA_DIR"

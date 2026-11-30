@@ -274,7 +274,7 @@
 ### `doUpdate`
 - **Methode:** POST
 - **Parameter:** –
-- **Beschreibung:** Führt ein `git pull --ff-only` aus. Bricht ab, wenn lokale Änderungen im Arbeitsbaum vorhanden sind. Triggert danach Datenmigrationen. Ohne `.git` antwortet es mit einer Meldung statt eines Updates: im Docker-Container (`/.dockerenv`) mit dem Hinweis auf ein neues Image, sonst mit dem Hinweis auf den Umstieg auf Git (README, Abschnitt Updates).
+- **Beschreibung:** Nur für Admins. Führt ein `git pull --ff-only` aus. Bricht ab, wenn lokale Änderungen im Arbeitsbaum vorhanden sind (Meldung `update_local_changes`). Eine gelöschte `install.php` gilt nicht als lokale Änderung: sie wird für den Pull kurz wiederhergestellt und danach wieder gelöscht. Eine lokal geänderte `data/migration_version.json` aus älteren Versionen wird vor dem Pull zurückgesetzt. Triggert danach Datenmigrationen. Ohne `.git` antwortet es mit einer Meldung statt eines Updates: im Docker-Container (`/.dockerenv`) mit dem Hinweis auf ein neues Image, sonst mit dem Hinweis auf den Umstieg auf Git (README, Abschnitt Updates).
 - **Rückgabe:** `{message, version, output}`
 
 ---

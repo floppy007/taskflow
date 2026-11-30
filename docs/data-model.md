@@ -139,7 +139,7 @@ Temporärer Speicher für Reset-Tokens.
 
 ### `migration_version.json`
 
-Speichert den zuletzt ausgeführten Datenmigrationsstand.
+Speichert den zuletzt ausgeführten Datenmigrationsstand. Die Datei entsteht zur Laufzeit und steht in der `.gitignore` (bis v1.72 war sie eingecheckt). Fehlt sie, laufen alle Migrationen erneut; das ist unschädlich, weil jede Migration nur fehlende Felder ergänzt.
 
 ---
 

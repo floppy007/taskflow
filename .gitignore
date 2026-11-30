@@ -1,6 +1,5 @@
 # Benutzerdaten (nicht überschreiben bei Updates)
 # Alle Dateien, die TaskFlow zur Laufzeit in data/ schreibt.
-# data/migration_version.json ist eingecheckt und steht deshalb nicht hier.
 data/users.json
 data/projects.json
 data/activity.json
@@ -8,6 +7,7 @@ data/notifications.json
 data/ldap_config.json
 data/smtp_config.json
 data/password_resets.json
+data/migration_version.json
 data/attachments/
 
 # Generierte Dateien

@@ -85,6 +85,7 @@ $messages = [
         'update_no_git' => 'Kein Git-Repository vorhanden',
         'update_no_git_install' => 'Diese Installation hat kein Git-Repository (z. B. per install.php eingerichtet). Das Update in der App funktioniert nur mit Git. Anleitung zum Umstieg: README, Abschnitt Updates.',
         'update_docker' => 'TaskFlow läuft im Docker-Container. Update über ein neues Image: docker compose pull && docker compose up -d',
+        'update_local_changes' => 'Lokale Änderungen vorhanden. Update abgebrochen.',
         'update_success' => 'Update erfolgreich installiert',
         'update_failed' => 'Update fehlgeschlagen',
         'member_added' => 'Mitglied hinzugefügt',
@@ -162,6 +163,7 @@ $messages = [
         'update_no_git' => 'No git repository found',
         'update_no_git_install' => 'This installation has no git repository (e.g. set up via install.php). In-app updates require git. See README, section Updates, for how to switch.',
         'update_docker' => 'TaskFlow runs in a Docker container. Update by pulling a new image: docker compose pull && docker compose up -d',
+        'update_local_changes' => 'Local changes present. Update aborted.',
         'update_success' => 'Update installed successfully',
         'update_failed' => 'Update failed',
         'member_added' => 'Member added',
@@ -469,6 +471,9 @@ function addNotification($userId, $type, $data) {
 // Each migration has a version number and runs exactly once.
 // After a git update, new migrations are picked up automatically.
 // data/migration_version.json tracks which migrations have run.
+// The file is created at runtime and is not part of the repository (.gitignore).
+// If it is missing, all migrations run again. This is safe because every
+// migration only adds fields that are not set yet (isset checks).
 
 function getMigrationVersion() {
     global $dataDir;
@@ -556,6 +561,7 @@ function getDataMigrations() {
             $projects = loadProjects();
             $changed = false;
             foreach ($projects as &$p) {
+                if (!isset($p['todos']) || !is_array($p['todos'])) continue;
                 foreach ($p['todos'] as &$t) {
                     if (!isset($t['attachments'])) {
                         $t['attachments'] = [];
@@ -1182,6 +1188,7 @@ switch ($action) {
         if (!isset($_SESSION['user'])) {
             response(false, null, msg('not_logged_in'));
         }
+        requireAdmin(); // nur Admins duerfen alle Daten exportieren/ersetzen
 
         $users = loadUsers();
         foreach ($users as &$u) {
@@ -1201,6 +1208,7 @@ switch ($action) {
         if (!isset($_SESSION['user'])) {
             response(false, null, msg('not_logged_in'));
         }
+        requireAdmin(); // nur Admins duerfen alle Daten exportieren/ersetzen
 
         $data = $input;
 
@@ -1274,6 +1282,7 @@ switch ($action) {
         if (!isset($_SESSION['user'])) {
             response(false, null, msg('not_logged_in'));
         }
+        requireAdmin();
 
         $gitPath = 'git';
         $projectDir = __DIR__;
@@ -1307,15 +1316,56 @@ switch ($action) {
             response(false, ['output' => implode("\n", $dirtyOutput)], msg('update_failed'));
             break;
         }
-        if (trim(implode("\n", $dirtyOutput)) !== '') {
-            response(false, ['output' => implode("\n", $dirtyOutput)], 'Lokale Änderungen vorhanden. Update abgebrochen.');
+        // install.php darf nach der Installation gelöscht sein (Sicherheitshinweis).
+        // Diese Löschung zählt nicht als lokale Änderung.
+        // data/migration_version.json war bis v1.72 eingecheckt und wird zur Laufzeit
+        // geschrieben. Eine lokale Änderung daran wird vor dem Pull zurückgesetzt;
+        // der Pull entfernt die Datei aus Git, danach legt runPendingMigrations()
+        // sie neu an (Migrationen sind idempotent).
+        $installRemoved = false;
+        $migrationFileChanged = false;
+        $dirtyLines = [];
+        foreach ($dirtyOutput as $line) {
+            if (in_array($line, [' D install.php', 'D  install.php'], true)) {
+                $installRemoved = true;
+                continue;
+            }
+            if (in_array($line, [' M data/migration_version.json', ' D data/migration_version.json'], true)) {
+                $migrationFileChanged = true;
+                continue;
+            }
+            if (trim($line) !== '') $dirtyLines[] = $line;
+        }
+        if (!empty($dirtyLines)) {
+            response(false, ['output' => implode("\n", $dirtyLines)], msg('update_local_changes'));
             break;
+        }
+
+        // Gelöschte install.php für den Pull kurz zurückholen, sonst bricht git ab,
+        // falls das Update diese Datei ändert
+        $restorePaths = [];
+        if ($installRemoved) $restorePaths[] = 'install.php';
+        if ($migrationFileChanged) $restorePaths[] = 'data/migration_version.json';
+        if (!empty($restorePaths)) {
+            $restoreOutput = [];
+            $restoreReturn = 0;
+            $pathArgs = implode(' ', array_map('escapeshellarg', $restorePaths));
+            exec("cd " . escapeshellarg($projectDir) . " && $gitPath checkout HEAD -- $pathArgs 2>&1", $restoreOutput, $restoreReturn);
+            if ($restoreReturn !== 0) {
+                response(false, ['output' => implode("\n", $restoreOutput)], msg('update_failed'));
+                break;
+            }
         }
 
         // Git pull ausführen
         $output = [];
         $returnCode = 0;
         exec("cd " . escapeshellarg($projectDir) . " && $gitPath pull --ff-only origin main 2>&1", $output, $returnCode);
+
+        // install.php wieder entfernen, auch wenn der Pull fehlgeschlagen ist
+        if ($installRemoved && file_exists($projectDir . '/install.php')) {
+            @unlink($projectDir . '/install.php');
+        }
 
         if ($returnCode !== 0) {
             response(false, ['output' => implode("\n", $output)], msg('update_failed'));
