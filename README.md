@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_with_attribution-green.svg" alt="License: MIT with attribution"></a>
   <a href="version.json"><img src="https://img.shields.io/badge/version-1.72-blue.svg" alt="Version"></a>
   <a href="https://github.com/floppy007/taskflow/actions/workflows/ci.yml"><img src="https://github.com/floppy007/taskflow/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://hub.docker.com/r/floppy001/taskflow"><img src="https://img.shields.io/docker/pulls/floppy001/taskflow.svg" alt="Docker Pulls"></a>
@@ -175,11 +175,11 @@ Für den Produktivbetrieb:
 
 1. Nur über HTTPS betreiben, nie über HTTP.
 
-2. Den Ordner `data` schützen. Der Installer legt dort automatisch eine `.htaccess` an; prüfen, ob sie vorhanden ist:
+2. Den Ordner `data` vor direktem Zugriff schützen. Das Repository bringt dafür `data/.htaccess` mit; Installer und Docker-Container legen die Datei an, falls sie fehlt. Prüfen, ob sie vorhanden ist und greift. Für Apache 2.4 lautet die Regel:
    ```apache
-   Order deny,allow
-   Deny from all
+   Require all denied
    ```
+   Die mitgelieferte Datei nutzt noch die Apache-2.2-Schreibweise (`Order Deny,Allow` und `Deny from all`). Unter Apache 2.4 wirkt sie nur mit dem Modul `mod_access_compat`; ist es nicht aktiv, den Inhalt durch `Require all denied` ersetzen.
 
 3. Nach der Installation prüfen, ob `install.php` gelöscht ist, und die Datei sonst von Hand löschen.
 
@@ -198,7 +198,7 @@ Für den Produktivbetrieb:
 
 Unter **Einstellungen > Updates** auf "Update prüfen" klicken. Gibt es eine neue Version, lädt "Update installieren" sie direkt von GitHub.
 
-Benutzerdaten (`data/users.json`, `data/projects.json`) werden bei Updates nicht überschrieben.
+Das Update läuft per `git pull`. Die Benutzerdaten (`data/users.json`, `data/projects.json`, `data/activity.json`) stehen in der `.gitignore` und werden deshalb nicht überschrieben.
 
 ### Docker
 
@@ -367,11 +367,11 @@ For production use:
 
 1. Run it over HTTPS only, never plain HTTP.
 
-2. Protect the `data` folder. The installer creates a `.htaccess` in `/data`; check that it exists:
+2. Protect the `data` folder from direct access. The repository ships `data/.htaccess` for this; the installer and the Docker container create it if it is missing. Check that it exists and takes effect. For Apache 2.4 the rule is:
    ```apache
-   Order deny,allow
-   Deny from all
+   Require all denied
    ```
+   The bundled file still uses the Apache 2.2 syntax (`Order Deny,Allow` and `Deny from all`). On Apache 2.4 it only works with `mod_access_compat`; if that module is not enabled, replace the content with `Require all denied`.
 
 3. After installation, check that `install.php` is gone. If it is still there, delete it manually.
 
@@ -390,7 +390,7 @@ For production use:
 
 Go to **Settings > Updates** and click "Check for update". If a new version is available, "Install update" pulls it from GitHub.
 
-User data (`data/users.json`, `data/projects.json`) is excluded from updates via `.gitignore`.
+The update runs `git pull`. User data (`data/users.json`, `data/projects.json`, `data/activity.json`) is listed in `.gitignore` and is therefore not overwritten.
 
 #### Docker
 
